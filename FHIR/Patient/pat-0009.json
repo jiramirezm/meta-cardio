@@ -1,0 +1,48 @@
+{
+  "resourceType": "Patient",
+  "id": "pat-0009",
+  "identifier": [
+    {
+      "system": "https://demo.com/id-oficial",
+      "value": "2233445566"
+    },
+    {
+      "system": "https://demo.com/id-ips",
+      "value": "IPS-PT-10009"
+    }
+  ],
+  "active": true,
+  "name": [
+    {
+      "given": ["Daniel", "Alejandro"],
+      "family": "Suárez Nieto"
+    }
+  ],
+  "gender": "male",
+  "birthDate": "2012-10-27",
+  "telecom": [
+    { "system": "phone", "value": "+57 301 777 8801", "use": "mobile" },
+    { "system": "phone", "value": "+57 605 210 3300", "use": "home" },
+    { "system": "email", "value": "daniel.suarez@demo.com" }
+  ],
+  "address": [
+    {
+      "text": "Cl 18 #7-20, Barranquilla, Atlántico"
+    }
+  ],
+  "maritalStatus": {
+    "text": "S"
+  },
+  "contact": [
+    {
+      "name": { "text": "Carolina Nieto" },
+      "telecom": [
+        { "system": "phone", "value": "+57 314 333 2211" },
+        { "system": "email", "value": "carolina.nieto@demo.com" }
+      ],
+      "relationship": [
+        { "coding": [{ "code": "MTH" }] }
+      ]
+    }
+  ]
+}

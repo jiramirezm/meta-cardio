@@ -1,0 +1,48 @@
+{
+  "resourceType": "Patient",
+  "id": "pat-0010",
+  "identifier": [
+    {
+      "system": "https://demo.com/id-oficial",
+      "value": "8899001122"
+    },
+    {
+      "system": "https://demo.com/id-ips",
+      "value": "IPS-PT-10010"
+    }
+  ],
+  "active": true,
+  "name": [
+    {
+      "given": ["Paula", "Fernanda"],
+      "family": "Arias Gómez"
+    }
+  ],
+  "gender": "female",
+  "birthDate": "1989-03-31",
+  "telecom": [
+    { "system": "phone", "value": "+57 319 880 7612", "use": "mobile" },
+    { "system": "phone", "value": "+57 602 410 9933", "use": "home" },
+    { "system": "email", "value": "paula.arias@demo.com" }
+  ],
+  "address": [
+    {
+      "text": "Cra 27 #9-14, Popayán, Cauca"
+    }
+  ],
+  "maritalStatus": {
+    "text": "M"
+  },
+  "contact": [
+    {
+      "name": { "text": "Ricardo Gómez" },
+      "telecom": [
+        { "system": "phone", "value": "+57 311 909 8080" },
+        { "system": "email", "value": "ricardo.gomez@demo.com" }
+      ],
+      "relationship": [
+        { "coding": [{ "code": "SPO" }] }
+      ]
+    }
+  ]
+}

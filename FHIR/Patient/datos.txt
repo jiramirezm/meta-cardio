@@ -1,0 +1,20 @@
+ok - ID del objeto (recurso de información).
+Identificación oficial de la persona que desempeña el rol de paciente.
+Tipo de documento de identificación de la persona.
+Identificación de la persona en el rol de paciente de la institución prestadora de servicios de salud.
+Indicador (booleano) que registre si el paciente está activo o no dentro del sistema
+Teléfono móvil
+Teléfono fijo
+Dirección de correo electrónico
+Primer nombre
+Segundo nombre (opcional)
+Primer apellido
+Segundo apellido (opcional)
+Sexo del paciente
+Fecha de nacimiento
+Dirección
+Estado Civil
+Persona de contacto: Nombre
+Persona de contacto: Teléfono Móvil
+Persona de contacto: E-mail
+Persona de contacto: código de tipo de relación con el paciente
