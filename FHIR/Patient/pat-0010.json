@@ -3,11 +3,11 @@
   "id": "pat-0010",
   "identifier": [
     {
-      "system": "https://demo.com/id-oficial",
+      "system": "http://terminology.hl7.org/CodeSystem/v2-0131",
       "value": "8899001122"
     },
     {
-      "system": "https://demo.com/id-ips",
+      "system": "https://terminology.hl7.org/CodeSystem/id_ips",
       "value": "IPS-PT-10010"
     }
   ],
@@ -31,6 +31,13 @@
     }
   ],
   "maritalStatus": {
+    "coding": [
+      {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-MaritalStatus",
+        "code": "M",
+        "display": "Married"
+      }
+    ],
     "text": "M"
   },
   "contact": [
@@ -41,7 +48,15 @@
         { "system": "email", "value": "ricardo.gomez@demo.com" }
       ],
       "relationship": [
-        { "coding": [{ "code": "SPO" }] }
+        { 
+          "coding": [
+            { 
+              "system": "http://terminology.hl7.org/CodeSystem/v2-0131",
+              "code": "C",
+              "display": "Emergency Contact"
+            }
+          ]
+        }
       ]
     }
   ]

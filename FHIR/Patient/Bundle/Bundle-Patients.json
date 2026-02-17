@@ -1,8 +1,13 @@
 {
   "resourceType": "Bundle",
+  "id": "bundle-patients-meta-cardio",
+  "meta": {
+    "lastUpdated": "2026-02-16T10:00:00Z"
+  },
   "type": "transaction",
   "entry": [
     {
+      "fullUrl": "https://demo.com/fhir/Patient/pat-0001",
       "resource": {
         "resourceType": "Patient",
         "id": "pat-0001",
@@ -36,6 +41,13 @@
           }
         ],
         "maritalStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/v3-MaritalStatus",
+              "code": "S",
+              "display": "Never Married"
+            }
+          ],
           "text": "S"
         },
         "contact": [
@@ -46,10 +58,22 @@
               { "system": "email", "value": "andres.montoya@demo.com" }
             ],
             "relationship": [
-              { "coding": [{ "code": "E" }] }
+              { 
+                "coding": [
+                  { 
+                    "system": "http://terminology.hl7.org/CodeSystem/v2-0131",
+                    "code": "C",
+                    "display": "Emergency Contact"
+                  }
+                ]
+              }
             ]
           }
         ]
+      },
+      "request": {
+        "method": "PUT",
+        "url": "Patient/pat-0001"
       }
     },
     {
@@ -74,7 +98,16 @@
         "address": [
           { "text": "Calle 134 #19-08, Bogotá D.C." }
         ],
-        "maritalStatus": { "text": "C" },
+        "maritalStatus": { 
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/v3-MaritalStatus",
+              "code": "L",
+              "display": "Legally Separated"
+            }
+          ],
+          "text": "C" 
+        },
         "contact": [
           {
             "name": { "text": "Diana Rojas" },
@@ -83,13 +116,26 @@
               { "system": "email", "value": "diana.rojas@demo.com" }
             ],
             "relationship": [
-              { "coding": [{ "code": "S" }] }
+              { 
+                "coding": [
+                  { 
+                    "system": "http://terminology.hl7.org/CodeSystem/v3-RoleCode",
+                    "code": "SIB",
+                    "display": "Sibling"
+                  }
+                ]
+              }
             ]
           }
         ]
+      },
+      "request": {
+        "method": "PUT",
+        "url": "Patient/pat-0002"
       }
     },
     {
+      "fullUrl": "https://demo.com/fhir/Patient/pat-0003",
       "resource": {
         "resourceType": "Patient",
         "id": "pat-0003",
@@ -111,7 +157,16 @@
         "address": [
           { "text": "Av 4N #22-90, Cali, Valle" }
         ],
-        "maritalStatus": { "text": "S" },
+        "maritalStatus": { 
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/v3-MaritalStatus",
+              "code": "S",
+              "display": "Never Married"
+            }
+          ],
+          "text": "S" 
+        },
         "contact": [
           {
             "name": { "text": "Marta García" },
@@ -120,13 +175,26 @@
               { "system": "email", "value": "marta.garcia@demo.com" }
             ],
             "relationship": [
-              { "coding": [{ "code": "MTH" }] }
+              { 
+                "coding": [
+                  { 
+                    "system": "http://terminology.hl7.org/CodeSystem/v3-RoleCode",
+                    "code": "MTH",
+                    "display": "Mother"
+                  }
+                ]
+              }
             ]
           }
         ]
+      },
+      "request": {
+        "method": "PUT",
+        "url": "Patient/pat-0003"
       }
     },
     {
+      "fullUrl": "https://demo.com/fhir/Patient/pat-0004",
       "resource": {
         "resourceType": "Patient",
         "id": "pat-0004",
@@ -148,7 +216,16 @@
         "address": [
           { "text": "Cl 35 #10-55, Bucaramanga, Santander" }
         ],
-        "maritalStatus": { "text": "D" },
+        "maritalStatus": { 
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/v3-MaritalStatus",
+              "code": "D",
+              "display": "Divorced"
+            }
+          ],
+          "text": "D" 
+        },
         "contact": [
           {
             "name": { "text": "Paola Silva" },
@@ -157,13 +234,26 @@
               { "system": "email", "value": "paola.silva@demo.com" }
             ],
             "relationship": [
-              { "coding": [{ "code": "S" }] }
+              { 
+                "coding": [
+                  { 
+                    "system": "http://terminology.hl7.org/CodeSystem/v3-RoleCode",
+                    "code": "SIB",
+                    "display": "Sibling"
+                  }
+                ]
+              }
             ]
           }
         ]
+      },
+      "request": {
+        "method": "PUT",
+        "url": "Patient/pat-0004"
       }
     },
     {
+      "fullUrl": "https://demo.com/fhir/Patient/pat-0005",
       "resource": {
         "resourceType": "Patient",
         "id": "pat-0005",
@@ -185,7 +275,16 @@
         "address": [
           { "text": "Cra 12 #8-33, Pasto, Nariño" }
         ],
-        "maritalStatus": { "text": "U" },
+        "maritalStatus": { 
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/v3-MaritalStatus",
+              "code": "U",
+              "display": "Unmarried"
+            }
+          ],
+          "text": "U" 
+        },
         "contact": [
           {
             "name": { "text": "Sergio López" },
@@ -194,13 +293,26 @@
               { "system": "email", "value": "sergio.lopez@demo.com" }
             ],
             "relationship": [
-              { "coding": [{ "code": "BRO" }] }
+              { 
+                "coding": [
+                  { 
+                    "system": "http://terminology.hl7.org/CodeSystem/v3-RoleCode",
+                    "code": "BRO",
+                    "display": "Brother"
+                  }
+                ]
+              }
             ]
           }
         ]
+      },
+      "request": {
+        "method": "PUT",
+        "url": "Patient/pat-0005"
       }
     },
     {
+      "fullUrl": "https://demo.com/fhir/Patient/pat-0006",
       "resource": {
         "resourceType": "Patient",
         "id": "pat-0006",
@@ -222,7 +334,16 @@
         "address": [
           { "text": "Cra 7 #14-60, Pereira, Risaralda" }
         ],
-        "maritalStatus": { "text": "M" },
+        "maritalStatus": { 
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/v3-MaritalStatus",
+              "code": "M",
+              "display": "Married"
+            }
+          ],
+          "text": "M" 
+        },
         "contact": [
           {
             "name": { "text": "Lina Herrera" },
@@ -231,13 +352,26 @@
               { "system": "email", "value": "lina.herrera@demo.com" }
             ],
             "relationship": [
-              { "coding": [{ "code": "SPO" }] }
+              { 
+                "coding": [
+                  { 
+                    "system": "http://terminology.hl7.org/CodeSystem/v3-RoleCode",
+                    "code": "SPS",
+                    "display": "Spouse"
+                  }
+                ]
+              }
             ]
           }
         ]
+      },
+      "request": {
+        "method": "PUT",
+        "url": "Patient/pat-0006"
       }
     },
     {
+      "fullUrl": "https://demo.com/fhir/Patient/pat-0007",
       "resource": {
         "resourceType": "Patient",
         "id": "pat-0007",
@@ -259,7 +393,16 @@
         "address": [
           { "text": "Calle 72 #5-41, Bogotá D.C." }
         ],
-        "maritalStatus": { "text": "C" },
+        "maritalStatus": { 
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/v3-MaritalStatus",
+              "code": "L",
+              "display": "Legally Separated"
+            }
+          ],
+          "text": "C" 
+        },
         "contact": [
           {
             "name": { "text": "Felipe Méndez" },
@@ -268,13 +411,26 @@
               { "system": "email", "value": "felipe.mendez@demo.com" }
             ],
             "relationship": [
-              { "coding": [{ "code": "PAR" }] }
+              { 
+                "coding": [
+                  { 
+                    "system": "http://terminology.hl7.org/CodeSystem/v3-RoleCode",
+                    "code": "CHILD",
+                    "display": "Child"
+                  }
+                ]
+              }
             ]
           }
         ]
+      },
+      "request": {
+        "method": "PUT",
+        "url": "Patient/pat-0007"
       }
     },
     {
+      "fullUrl": "https://demo.com/fhir/Patient/pat-0008",
       "resource": {
         "resourceType": "Patient",
         "id": "pat-0008",
@@ -296,7 +452,16 @@
         "address": [
           { "text": "Cra 80 #30-12, Medellín, Antioquia" }
         ],
-        "maritalStatus": { "text": "W" },
+        "maritalStatus": { 
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/v3-MaritalStatus",
+              "code": "W",
+              "display": "Widowed"
+            }
+          ],
+          "text": "W" 
+        },
         "contact": [
           {
             "name": { "text": "Juliana Salas" },
@@ -305,10 +470,22 @@
               { "system": "email", "value": "juliana.salas@demo.com" }
             ],
             "relationship": [
-              { "coding": [{ "code": "EMR" }] }
+              { 
+                "coding": [
+                  { 
+                    "system": "http://terminology.hl7.org/CodeSystem/v2-0131",
+                    "code": "C",
+                    "display": "Emergency Contact"
+                  }
+                ]
+              }
             ]
           }
         ]
+      },
+      "request": {
+        "method": "PUT",
+        "url": "Patient/pat-0008"
       }
     }
   ]

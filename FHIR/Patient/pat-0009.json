@@ -1,47 +1,101 @@
 {
   "resourceType": "Patient",
-  "id": "pat-0009",
+  "id": "9410b80e-f422-4fac-a650-df37cdfe4f15",
   "identifier": [
     {
-      "system": "https://demo.com/id-oficial",
-      "value": "2233445566"
+      "type": {
+        "coding": [
+          {
+            "system": "http://terminology.hl7.org/CodeSystem/v2-0203",
+            "code": "NI",
+            "display": "National unique individual identifier"
+          }
+        ],
+        "text": "Cédula de Ciudadanía"
+      },
+      "system": "http://co.fhir.guide/terminology/CodeSystem/ColombianPersonIdentifiers",
+      "value": "15338460"
     },
     {
-      "system": "https://demo.com/id-ips",
-      "value": "IPS-PT-10009"
+      "system": "http://co.fhir.guide/terminology/CodeSystem/ColombianPersonIdentifiers",
+      "value": "IPS-PT-0009",
+      "display": "Identificador de paciente en IPS"
     }
   ],
   "active": true,
   "name": [
     {
-      "given": ["Daniel", "Alejandro"],
-      "family": "Suárez Nieto"
+      "given": ["Juan", "Carlos"],
+      "family": "García López"
     }
   ],
   "gender": "male",
-  "birthDate": "2012-10-27",
+  "birthDate": "1985-05-15",
   "telecom": [
-    { "system": "phone", "value": "+57 301 777 8801", "use": "mobile" },
-    { "system": "phone", "value": "+57 605 210 3300", "use": "home" },
-    { "system": "email", "value": "daniel.suarez@demo.com" }
+    {
+      "system": "phone",
+      "value": "+57 300 123 4567",
+      "use": "mobile"
+    },
+    {
+      "system": "phone",
+      "value": "+57 602 123 4567",
+      "use": "home"
+    },
+    {
+      "system": "email",
+      "value": "juan.garcia@demo.com"
+    }
   ],
   "address": [
     {
-      "text": "Cl 18 #7-20, Barranquilla, Atlántico"
+      "use": "home",
+      "type": "physical",
+      "text": "Calle 10 #5-20, Apartamento 301",
+      "line": ["Calle 10 #5-20", "Apartamento 301"],
+      "city": "Bogotá",
+      "state": "Cundinamarca",
+      "postalCode": "110111",
+      "country": "Colombia"
     }
   ],
   "maritalStatus": {
-    "text": "S"
+    "coding": [
+      {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-MaritalStatus",
+        "code": "M",
+        "display": "Married"
+      }
+    ],
+    "text": "Casado"
   },
   "contact": [
     {
-      "name": { "text": "Carolina Nieto" },
-      "telecom": [
-        { "system": "phone", "value": "+57 314 333 2211" },
-        { "system": "email", "value": "carolina.nieto@demo.com" }
-      ],
       "relationship": [
-        { "coding": [{ "code": "MTH" }] }
+        {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/v2-0131",
+              "code": "C",
+              "display": "Emergency Contact"
+            }
+          ],
+          "text": "Contacto de emergencia"
+        }
+      ],
+      "name": {
+        "text": "María López de García"
+      },
+      "telecom": [
+        {
+          "system": "phone",
+          "value": "+57 310 987 6543",
+          "use": "mobile"
+        },
+        {
+          "system": "email",
+          "value": "maria.lopez@demo.com"
+        }
       ]
     }
   ]
