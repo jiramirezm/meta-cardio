@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { Activity, Heart, Scale, FileText, User, ChevronRight, AlertTriangle, CheckCircle, Info, BookOpen } from 'lucide-react';
+import { Activity, Heart, Scale, FileText, User, ChevronRight, AlertTriangle, CheckCircle, Info, BookOpen, Search, Save, UserPlus } from 'lucide-react';
+import { fhirService } from './fhirService.js';
 
 const Card = ({ children, className = "" }) => (
   <div className={`bg-white rounded-xl shadow-md overflow-hidden ${className}`}>
@@ -60,6 +61,19 @@ const RecommendationAlert = ({ score, type, text }) => {
 
 export default function App() {
   const [activeTab, setActiveTab] = useState('patient');
+  
+  // Estado para gestión de paciente (CRUD)
+  const [patientSearch, setPatientSearch] = useState({
+    identifier: '',
+    firstName: '',
+    lastName: '',
+    birthDate: ''
+  });
+  const [currentPatient, setCurrentPatient] = useState(null);
+  const [isNewPatient, setIsNewPatient] = useState(true);
+  const [searchStatus, setSearchStatus] = useState({ message: '', type: '' });
+  const [saveStatus, setSaveStatus] = useState({ message: '', type: '' });
+  
   const [patientData, setPatientData] = useState({
     age: 45,
     gender: 'male',
@@ -88,6 +102,159 @@ export default function App() {
     framingham: ""
   });
 
+  // --- LÓGICA DE CÁLCULO Y RECOMENDACIÓN (SEGÚN DOCUMENTACIÓN) ---
+  
+  // === FUNCIONES CRUD PARA PACIENTES ===
+  
+  /**
+   * Buscar paciente por identificación (GET)
+   */
+  const handleSearchPatient = async () => {
+    if (!patientSearch.identifier) {
+      setSearchStatus({ message: 'Por favor ingrese un número de identificación', type: 'error' });
+      return;
+    }
+
+    setSearchStatus({ message: 'Buscando paciente...', type: 'info' });
+    
+    try {
+      const patient = await fhirService.getPatient(patientSearch.identifier);
+      
+      if (patient) {
+        // Paciente encontrado - cargar datos
+        setCurrentPatient(patient);
+        setIsNewPatient(false);
+        
+        // Mapear datos FHIR a formulario
+        const birthYear = patient.birthDate ? new Date(patient.birthDate).getFullYear() : new Date().getFullYear();
+        const age = new Date().getFullYear() - birthYear;
+        
+        setPatientData(prev => ({
+          ...prev,
+          age: age,
+          gender: patient.gender || 'male'
+        }));
+        
+        setPatientSearch(prev => ({
+          ...prev,
+          firstName: patient.name?.[0]?.given?.[0] || '',
+          lastName: patient.name?.[0]?.family || '',
+          birthDate: patient.birthDate || ''
+        }));
+        
+        setSearchStatus({ 
+          message: `Paciente encontrado: ${patient.name?.[0]?.given?.[0]} ${patient.name?.[0]?.family}`, 
+          type: 'success' 
+        });
+      } else {
+        // Paciente no encontrado - preparar para crear nuevo
+        setCurrentPatient(null);
+        setIsNewPatient(true);
+        setSearchStatus({ 
+          message: 'Paciente no encontrado. Complete los datos para crear un nuevo registro.', 
+          type: 'warning' 
+        });
+      }
+    } catch (error) {
+      console.error('Error al buscar paciente:', error);
+      setSearchStatus({ 
+        message: 'Error al conectar con servidor FHIR. Modo offline activado.', 
+        type: 'error' 
+      });
+      setIsNewPatient(true);
+    }
+  };
+
+  /**
+   * Guardar/Actualizar paciente y enviar bundle completo (POST/PUT)
+   */
+  const handleSaveToFHIR = async () => {
+    setSaveStatus({ message: 'Guardando en servidor FHIR...', type: 'info' });
+    
+    try {
+      // Preparar datos completos para bundle
+      const completeData = {
+        patientId: currentPatient?.id || null,
+        isNewPatient: isNewPatient,
+        patientData: {
+          identifier: patientSearch.identifier,
+          firstName: patientSearch.firstName,
+          lastName: patientSearch.lastName,
+          birthDate: patientSearch.birthDate,
+          gender: patientData.gender,
+          age: patientData.age
+        },
+        scores: scores,
+        recommendations: recommendations
+      };
+
+      // Enviar bundle de transacción
+      const response = await fhirService.submitBundle(completeData);
+      
+      setSaveStatus({ 
+        message: '✓ Datos guardados exitosamente en historia clínica FHIR', 
+        type: 'success' 
+      });
+      
+      // Si era nuevo paciente, actualizar estado
+      if (isNewPatient && response.entry) {
+        const patientEntry = response.entry.find(e => e.resource?.resourceType === 'Patient');
+        if (patientEntry) {
+          setCurrentPatient(patientEntry.resource);
+          setIsNewPatient(false);
+        }
+      }
+      
+      // Auto-ocultar mensaje después de 5 segundos
+      setTimeout(() => setSaveStatus({ message: '', type: '' }), 5000);
+      
+    } catch (error) {
+      console.error('Error al guardar:', error);
+      setSaveStatus({ 
+        message: 'Error al guardar. Verifique conexión con servidor FHIR o use modo offline.', 
+        type: 'error' 
+      });
+    }
+  };
+
+  /**
+   * Exportar Bundle JSON para descarga local
+   */
+  const handleExportJSON = () => {
+    const completeData = {
+      patientId: currentPatient?.id || `temp-${Date.now()}`,
+      isNewPatient: isNewPatient,
+      patientData: {
+        identifier: patientSearch.identifier,
+        firstName: patientSearch.firstName,
+        lastName: patientSearch.lastName,
+        birthDate: patientSearch.birthDate,
+        gender: patientData.gender,
+        age: patientData.age,
+        height: patientData.height,
+        weight: patientData.weight,
+        waist: patientData.waist
+      },
+      scores: scores,
+      recommendations: recommendations
+    };
+
+    const bundle = fhirService.buildTransactionBundle(completeData);
+    
+    // Crear archivo para descarga
+    const dataStr = JSON.stringify(bundle, null, 2);
+    const dataBlob = new Blob([dataStr], { type: 'application/json' });
+    const url = URL.createObjectURL(dataBlob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `metacardio-bundle-${patientSearch.identifier || Date.now()}.json`;
+    link.click();
+    URL.revokeObjectURL(url);
+    
+    setSaveStatus({ message: '✓ Bundle JSON descargado', type: 'success' });
+    setTimeout(() => setSaveStatus({ message: '', type: '' }), 3000);
+  };
+  
   // --- LÓGICA DE CÁLCULO Y RECOMENDACIÓN (SEGÚN DOCUMENTACIÓN) ---
   
   const getFindriscRecommendation = (score) => {
@@ -250,7 +417,116 @@ export default function App() {
             
             {/* 1. DATOS PACIENTE */}
             {activeTab === 'patient' && (
-                <div className="grid md:grid-cols-2 gap-4">
+                <div className="space-y-4">
+                    {/* SECCIÓN BÚSQUEDA/CRUD */}
+                    <Card className="p-6 border-t-4 border-green-500">
+                        <h2 className="text-lg font-semibold flex items-center mb-4 text-blue-900">
+                            <Search className="mr-2 h-5 w-5" /> Búsqueda y Gestión de Paciente
+                        </h2>
+                        
+                        <div className="space-y-4">
+                            {/* Búsqueda por identificación */}
+                            <div className="flex gap-2">
+                                <div className="flex-1">
+                                    <label className="block text-sm font-medium text-slate-700 mb-1">
+                                        Número de Identificación *
+                                    </label>
+                                    <input 
+                                        type="text" 
+                                        value={patientSearch.identifier}
+                                        onChange={(e) => setPatientSearch(prev => ({...prev, identifier: e.target.value}))}
+                                        placeholder="Ej: 1234567890"
+                                        className="w-full p-2 border rounded focus:ring-2 focus:ring-blue-500 outline-none" 
+                                    />
+                                </div>
+                                <div className="flex items-end">
+                                    <button 
+                                        onClick={handleSearchPatient}
+                                        className="bg-blue-900 text-white px-6 py-2 rounded hover:bg-blue-800 transition flex items-center space-x-2"
+                                    >
+                                        <Search className="h-4 w-4" />
+                                        <span>Buscar</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            {/* Mensaje de estado búsqueda */}
+                            {searchStatus.message && (
+                                <div className={`p-3 rounded text-sm flex items-center ${
+                                    searchStatus.type === 'success' ? 'bg-green-50 text-green-800 border border-green-200' :
+                                    searchStatus.type === 'warning' ? 'bg-yellow-50 text-yellow-800 border border-yellow-200' :
+                                    searchStatus.type === 'error' ? 'bg-red-50 text-red-800 border border-red-200' :
+                                    'bg-blue-50 text-blue-800 border border-blue-200'
+                                }`}>
+                                    {searchStatus.type === 'success' && <CheckCircle className="h-4 w-4 mr-2 flex-shrink-0" />}
+                                    {searchStatus.type === 'warning' && <AlertTriangle className="h-4 w-4 mr-2 flex-shrink-0" />}
+                                    {searchStatus.type === 'error' && <AlertTriangle className="h-4 w-4 mr-2 flex-shrink-0" />}
+                                    {searchStatus.type === 'info' && <Info className="h-4 w-4 mr-2 flex-shrink-0" />}
+                                    <span>{searchStatus.message}</span>
+                                </div>
+                            )}
+
+                            {/* Datos adicionales del paciente */}
+                            <div className="grid grid-cols-2 gap-4 pt-2 border-t">
+                                <div>
+                                    <label className="block text-sm font-medium text-slate-700 mb-1">Nombres</label>
+                                    <input 
+                                        type="text" 
+                                        value={patientSearch.firstName}
+                                        onChange={(e) => setPatientSearch(prev => ({...prev, firstName: e.target.value}))}
+                                        placeholder="Nombres del paciente"
+                                        className="w-full p-2 border rounded focus:ring-2 focus:ring-blue-500 outline-none" 
+                                    />
+                                </div>
+                                <div>
+                                    <label className="block text-sm font-medium text-slate-700 mb-1">Apellidos</label>
+                                    <input 
+                                        type="text" 
+                                        value={patientSearch.lastName}
+                                        onChange={(e) => setPatientSearch(prev => ({...prev, lastName: e.target.value}))}
+                                        placeholder="Apellidos del paciente"
+                                        className="w-full p-2 border rounded focus:ring-2 focus:ring-blue-500 outline-none" 
+                                    />
+                                </div>
+                                <div>
+                                    <label className="block text-sm font-medium text-slate-700 mb-1">Fecha de Nacimiento</label>
+                                    <input 
+                                        type="date" 
+                                        value={patientSearch.birthDate}
+                                        onChange={(e) => {
+                                            setPatientSearch(prev => ({...prev, birthDate: e.target.value}));
+                                            // Calcular edad automáticamente
+                                            if (e.target.value) {
+                                                const birthYear = new Date(e.target.value).getFullYear();
+                                                const age = new Date().getFullYear() - birthYear;
+                                                setPatientData(prev => ({...prev, age: age}));
+                                            }
+                                        }}
+                                        className="w-full p-2 border rounded focus:ring-2 focus:ring-blue-500 outline-none" 
+                                    />
+                                </div>
+                                <div className="flex items-end">
+                                    <div className={`px-4 py-2 rounded text-sm font-medium w-full text-center ${
+                                        isNewPatient ? 'bg-green-50 text-green-700 border border-green-200' : 
+                                        'bg-blue-50 text-blue-700 border border-blue-200'
+                                    }`}>
+                                        {isNewPatient ? (
+                                            <span className="flex items-center justify-center">
+                                                <UserPlus className="h-4 w-4 mr-1" /> Nuevo Paciente
+                                            </span>
+                                        ) : (
+                                            <span className="flex items-center justify-center">
+                                                <User className="h-4 w-4 mr-1" /> Paciente Existente
+                                            </span>
+                                        )}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </Card>
+
+                    {/* DATOS DEMOGRÁFICOS Y ANTROPOMETRÍA */}
+                    <div className="grid md:grid-cols-2 gap-4">
                     <Card className="p-6 border-l-4 border-blue-900">
                         <h2 className="text-lg font-semibold flex items-center mb-4 text-blue-900">
                             <User className="mr-2 h-5 w-5" /> Datos Demográficos
@@ -318,7 +594,6 @@ export default function App() {
                     </Card>
                 </div>
             )}
-
             {/* 2. FINDRISC */}
             {activeTab === 'findrisc' && (
                 <Card className="p-6 border-t-4 border-green-500">
@@ -551,10 +826,35 @@ export default function App() {
                         </div>
                     </Card>
 
-                    <div className="flex justify-center mt-6">
-                        <button className="flex items-center space-x-2 bg-blue-900 text-white px-6 py-3 rounded-full shadow-lg hover:bg-blue-800 transition">
-                            <CheckCircle className="h-5 w-5" />
+                    {/* Mensaje de estado guardado */}
+                    {saveStatus.message && (
+                        <div className={`p-4 rounded-lg text-sm flex items-center ${
+                            saveStatus.type === 'success' ? 'bg-green-50 text-green-800 border-2 border-green-200' :
+                            saveStatus.type === 'error' ? 'bg-red-50 text-red-800 border-2 border-red-200' :
+                            'bg-blue-50 text-blue-800 border-2 border-blue-200'
+                        }`}>
+                            {saveStatus.type === 'success' && <CheckCircle className="h-5 w-5 mr-2 flex-shrink-0" />}
+                            {saveStatus.type === 'error' && <AlertTriangle className="h-5 w-5 mr-2 flex-shrink-0" />}
+                            {saveStatus.type === 'info' && <Info className="h-5 w-5 mr-2 flex-shrink-0" />}
+                            <span className="font-medium">{saveStatus.message}</span>
+                        </div>
+                    )}
+
+                    <div className="flex justify-center gap-4 mt-6 flex-wrap">
+                        <button 
+                            onClick={handleSaveToFHIR}
+                            className="flex items-center space-x-2 bg-blue-900 text-white px-6 py-3 rounded-full shadow-lg hover:bg-blue-800 transition"
+                        >
+                            <Save className="h-5 w-5" />
                             <span>Guardar en Historia Clínica (FHIR Server)</span>
+                        </button>
+                        
+                        <button 
+                            onClick={handleExportJSON}
+                            className="flex items-center space-x-2 bg-slate-700 text-white px-6 py-3 rounded-full shadow-lg hover:bg-slate-600 transition"
+                        >
+                            <FileText className="h-5 w-5" />
+                            <span>Descargar Bundle JSON</span>
                         </button>
                     </div>
                 </div>

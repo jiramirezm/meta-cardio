@@ -1,0 +1,122 @@
+{
+  "resourceType": "Observation",
+  "id": "obs-bmi-001",
+  "status": "final",
+  "category": [
+    {
+      "coding": [
+        {
+          "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+          "code": "vital-signs",
+          "display": "Vital Signs"
+        }
+      ]
+    }
+  ],
+  "code": {
+    "coding": [
+      {
+        "system": "http://loinc.org",
+        "code": "39156-5",
+        "display": "Body mass index (BMI) [Ratio]"
+      },
+      {
+        "system": "http://snomed.info/sct",
+        "code": "60621009",
+        "display": "Body mass index"
+      }
+    ],
+    "text": "Índice de Masa Corporal"
+  },
+  "subject": {
+    "reference": "Patient/patient-001",
+    "display": "Juan Pérez"
+  },
+  "effectiveDateTime": "2026-02-23T10:30:00Z",
+  "issued": "2026-02-23T10:30:00Z",
+  "performer": [
+    {
+      "display": "MetaCardio System"
+    }
+  ],
+  "valueQuantity": {
+    "value": 26.1,
+    "unit": "kg/m2",
+    "system": "http://unitsofmeasure.org",
+    "code": "kg/m2"
+  },
+  "interpretation": [
+    {
+      "coding": [
+        {
+          "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+          "code": "H",
+          "display": "High"
+        }
+      ],
+      "text": "Sobrepeso (IMC 25-29.9)"
+    }
+  ],
+  "note": [
+    {
+      "text": "IMC calculado a partir de: Peso=80kg, Altura=175cm. Clasificación OMS: Sobrepeso. Recomendación: Intervención en estilo de vida para alcanzar IMC <25."
+    }
+  ],
+  "referenceRange": [
+    {
+      "low": {
+        "value": 18.5,
+        "unit": "kg/m2"
+      },
+      "high": {
+        "value": 24.9,
+        "unit": "kg/m2"
+      },
+      "type": {
+        "coding": [
+          {
+            "system": "http://terminology.hl7.org/CodeSystem/referencerange-meaning",
+            "code": "normal",
+            "display": "Normal Range"
+          }
+        ]
+      }
+    }
+  ],
+  "component": [
+    {
+      "code": {
+        "coding": [
+          {
+            "system": "http://loinc.org",
+            "code": "29463-7",
+            "display": "Body weight"
+          }
+        ]
+      },
+      "valueQuantity": {
+        "value": 80,
+        "unit": "kg",
+        "system": "http://unitsofmeasure.org",
+        "code": "kg"
+      }
+    },
+    {
+      "code": {
+        "coding": [
+          {
+            "system": "http://loinc.org",
+            "code": "8302-2",
+            "display": "Body height"
+          }
+        ]
+      },
+      "valueQuantity": {
+        "value": 175,
+        "unit": "cm",
+        "system": "http://unitsofmeasure.org",
+        "code": "cm"
+      }
+    }
+  ]
+}

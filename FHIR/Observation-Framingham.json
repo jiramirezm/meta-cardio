@@ -1,0 +1,219 @@
+{
+  "resourceType": "Observation",
+  "id": "obs-framingham-001",
+  "status": "final",
+  "category": [
+    {
+      "coding": [
+        {
+          "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+          "code": "survey",
+          "display": "Survey"
+        }
+      ]
+    }
+  ],
+  "code": {
+    "coding": [
+      {
+        "system": "http://loinc.org",
+        "code": "80945-9",
+        "display": "Framingham cardiovascular disease 10-year risk [Likelihood] Calculated"
+      },
+      {
+        "system": "http://snomed.info/sct",
+        "code": "441481004",
+        "display": "Assessment of cardiovascular risk"
+      }
+    ],
+    "text": "Evaluación de Riesgo Cardiovascular Framingham"
+  },
+  "subject": {
+    "reference": "Patient/patient-001",
+    "display": "Juan Pérez"
+  },
+  "effectiveDateTime": "2026-02-23T10:30:00Z",
+  "issued": "2026-02-23T10:30:00Z",
+  "performer": [
+    {
+      "display": "MetaCardio System - TIS Health"
+    }
+  ],
+  "valueQuantity": {
+    "value": 14,
+    "unit": "%",
+    "system": "http://unitsofmeasure.org",
+    "code": "%"
+  },
+  "interpretation": [
+    {
+      "coding": [
+        {
+          "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+          "code": "I",
+          "display": "Intermediate"
+        }
+      ],
+      "text": "Riesgo Intermedio (10-20%)"
+    }
+  ],
+  "note": [
+    {
+      "text": "Riesgo cardiovascular calculado según Framingham Heart Study (D'Agostino 2008): 14% de probabilidad de evento cardiovascular (infarto, ACV) a 10 años. Categoría: Riesgo Intermedio. Recomendación: Monitoreo frecuente de factores de riesgo, considerar inicio de estatinas según ATP III, control estricto de presión arterial (<130/80 mmHg)."
+    }
+  ],
+  "referenceRange": [
+    {
+      "high": {
+        "value": 10,
+        "unit": "%"
+      },
+      "type": {
+        "text": "Riesgo Bajo (<10%)"
+      }
+    },
+    {
+      "low": {
+        "value": 10
+      },
+      "high": {
+        "value": 20,
+        "unit": "%"
+      },
+      "type": {
+        "text": "Riesgo Intermedio (10-20%)"
+      }
+    },
+    {
+      "low": {
+        "value": 20,
+        "unit": "%"
+      },
+      "type": {
+        "text": "Riesgo Alto (>20% - Equivalente Riesgo Coronario)"
+      }
+    }
+  ],
+  "component": [
+    {
+      "code": {
+        "coding": [
+          {
+            "system": "http://loinc.org",
+            "code": "30525-0",
+            "display": "Age"
+          }
+        ]
+      },
+      "valueQuantity": {
+        "value": 45,
+        "unit": "years"
+      }
+    },
+    {
+      "code": {
+        "coding": [
+          {
+            "system": "http://loinc.org",
+            "code": "46098-0",
+            "display": "Sex"
+          }
+        ]
+      },
+      "valueCodeableConcept": {
+        "coding": [
+          {
+            "system": "http://hl7.org/fhir/administrative-gender",
+            "code": "male",
+            "display": "Male"
+          }
+        ]
+      }
+    },
+    {
+      "code": {
+        "coding": [
+          {
+            "system": "http://loinc.org",
+            "code": "8480-6",
+            "display": "Systolic blood pressure"
+          }
+        ]
+      },
+      "valueQuantity": {
+        "value": 120,
+        "unit": "mmHg",
+        "system": "http://unitsofmeasure.org",
+        "code": "mm[Hg]"
+      }
+    },
+    {
+      "code": {
+        "coding": [
+          {
+            "system": "http://loinc.org",
+            "code": "2093-3",
+            "display": "Total Cholesterol"
+          }
+        ]
+      },
+      "valueQuantity": {
+        "value": 180,
+        "unit": "mg/dL",
+        "system": "http://unitsofmeasure.org",
+        "code": "mg/dL"
+      }
+    },
+    {
+      "code": {
+        "coding": [
+          {
+            "system": "http://loinc.org",
+            "code": "2085-9",
+            "display": "HDL Cholesterol"
+          }
+        ]
+      },
+      "valueQuantity": {
+        "value": 50,
+        "unit": "mg/dL",
+        "system": "http://unitsofmeasure.org",
+        "code": "mg/dL"
+      }
+    },
+    {
+      "code": {
+        "coding": [
+          {
+            "system": "http://loinc.org",
+            "code": "72166-2",
+            "display": "Tobacco smoking status"
+          }
+        ]
+      },
+      "valueBoolean": false
+    },
+    {
+      "code": {
+        "text": "Diabetes Mellitus"
+      },
+      "valueBoolean": false
+    },
+    {
+      "code": {
+        "text": "Uso de Antihipertensivos"
+      },
+      "valueBoolean": false
+    }
+  ],
+  "method": {
+    "coding": [
+      {
+        "system": "http://example.org/risk-assessment-methods",
+        "code": "FRAMINGHAM-CVD",
+        "display": "Framingham Cardiovascular Disease Risk Score"
+      }
+    ],
+    "text": "Ecuación de Framingham para riesgo cardiovascular general (D'Agostino et al., Circulation 2008)"
+  }
+}

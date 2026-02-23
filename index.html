@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <title>MetaCardio - Calculadora de Riesgo Cardiovascular y Metabólico</title>
+    <meta name="description" content="Solución mHealth para cálculo de riesgo cardiovascular (Framingham) y metabólico (FINDRISC) con estándares FHIR R4">
+    <meta name="keywords" content="FHIR, salud digital, riesgo cardiovascular, diabetes, FINDRISC, Framingham">
+    <meta name="author" content="TIS Health">
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/styles.css">
+    
+    <!-- React & Babel -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        /* Loading Animation */
+        .loader {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #3b82f6;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* Smooth transitions */
+        * {
+            transition: all 0.2s ease-in-out;
+        }
+        
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Header -->
+    <header class="bg-white shadow-sm border-b border-gray-200">
+        <div class="container mx-auto px-4 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="bg-blue-600 text-white p-2 rounded-lg">
+                        <i data-lucide="heart-pulse" class="w-8 h-8"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-2xl font-bold text-gray-800">MetaCardio</h1>
+                        <p class="text-sm text-gray-500">Evaluación de Riesgo Cardiovascular y Metabólico</p>
+                    </div>
+                </div>
+                <div class="hidden md:flex items-center space-x-4">
+                    <span class="text-sm text-gray-600 bg-blue-50 px-3 py-1 rounded-full">
+                        FHIR R4 Compatible
+                    </span>
+                    <span class="text-sm text-gray-600 bg-green-50 px-3 py-1 rounded-full">
+                        SNOMED-CT / LOINC
+                    </span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 py-8">
+        <div id="root">
+            <!-- React App will mount here -->
+            <div class="flex justify-center items-center h-64">
+                <div class="loader"></div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-gray-200 mt-12">
+        <div class="container mx-auto px-4 py-6">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div>
+                    <h3 class="font-semibold text-gray-800 mb-3">Acerca de MetaCardio</h3>
+                    <p class="text-sm text-gray-600">
+                        Solución mHealth desarrollada con estándares internacionales de interoperabilidad FHIR R4 
+                        para la evaluación integral del riesgo cardiovascular y metabólico.
+                    </p>
+                </div>
+                <div>
+                    <h3 class="font-semibold text-gray-800 mb-3">Escalas Implementadas</h3>
+                    <ul class="text-sm text-gray-600 space-y-1">
+                        <li>✓ FINDRISC - Riesgo de Diabetes Tipo 2</li>
+                        <li>✓ Framingham - Riesgo Cardiovascular a 10 años</li>
+                        <li>✓ IMC - Índice de Masa Corporal</li>
+                        <li>✓ Perímetro Abdominal - Obesidad Central</li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="font-semibold text-gray-800 mb-3">Información</h3>
+                    <p class="text-sm text-gray-600">
+                        <strong>Desarrollador:</strong> TIS Health<br>
+                        <strong>Versión:</strong> 1.0.0<br>
+                        <strong>Año:</strong> 2026<br>
+                        <strong>Propósito:</strong> Académico/Educativo
+                    </p>
+                </div>
+            </div>
+            <div class="border-t border-gray-200 mt-6 pt-6 text-center">
+                <p class="text-sm text-gray-500">
+                    © 2026 TIS Health. Proyecto Integrador - Especialización en Salud Digital.
+                    <br>
+                    <span class="text-xs">
+                        Este software es con fines educativos. Para uso clínico requiere validación adicional.
+                    </span>
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Load FHIR Service -->
+    <script src="html/fhirService.js"></script>
+    
+    <!-- Load React Calculator Component -->
+    <script type="text/babel" src="html/calculadora.jsx"></script>
+    
+    <!-- Initialize Lucide Icons -->
+    <script>
+        // Initialize Lucide icons after DOM loads
+        document.addEventListener('DOMContentLoaded', function() {
+            lucide.createIcons();
+            
+            // Re-initialize icons after React updates (observer)
+            const observer = new MutationObserver(() => {
+                lucide.createIcons();
+            });
+            
+            observer.observe(document.body, {
+                childList: true,
+                subtree: true
+            });
+        });
+    </script>
+</body>
+</html>

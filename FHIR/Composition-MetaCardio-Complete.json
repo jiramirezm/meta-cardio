@@ -1,0 +1,166 @@
+{
+  "resourceType": "Composition",
+  "id": "composition-metacardio-001",
+  "status": "final",
+  "type": {
+    "coding": [
+      {
+        "system": "http://loinc.org",
+        "code": "55112-7",
+        "display": "Document summary"
+      }
+    ],
+    "text": "Informe de Evaluación de Riesgo Cardiovascular y Metabólico"
+  },
+  "subject": {
+    "reference": "Patient/patient-001",
+    "display": "Juan Pérez"
+  },
+  "date": "2026-02-23T10:30:00Z",
+  "author": [
+    {
+      "display": "MetaCardio System - TIS Health",
+      "type": "Device"
+    }
+  ],
+  "title": "Informe de Riesgo Cardiovascular y Metabólico - MetaCardio",
+  "confidentiality": "N",
+  "section": [
+    {
+      "title": "Índice de Masa Corporal (IMC)",
+      "code": {
+        "coding": [
+          {
+            "system": "http://loinc.org",
+            "code": "39156-5",
+            "display": "Body mass index (BMI) [Ratio]"
+          },
+          {
+            "system": "http://snomed.info/sct",
+            "code": "60621009",
+            "display": "Body mass index"
+          }
+        ]
+      },
+      "text": {
+        "status": "generated",
+        "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><p>IMC Calculado: 26.1 kg/m2 - Sobrepeso</p></div>"
+      },
+      "entry": [
+        {
+          "reference": "Observation/obs-bmi-001"
+        }
+      ]
+    },
+    {
+      "title": "Perímetro Abdominal",
+      "code": {
+        "coding": [
+          {
+            "system": "http://loinc.org",
+            "code": "8280-0",
+            "display": "Waist Circumference"
+          },
+          {
+            "system": "http://snomed.info/sct",
+            "code": "276361009",
+            "display": "Waist circumference"
+          }
+        ]
+      },
+      "text": {
+        "status": "generated",
+        "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><p>Perímetro Abdominal: 90 cm - Riesgo Intermedio</p></div>"
+      },
+      "entry": [
+        {
+          "reference": "Observation/obs-waist-001"
+        }
+      ]
+    },
+    {
+      "title": "Evaluación de Riesgo Diabetes Tipo 2 (FINDRISC)",
+      "code": {
+        "coding": [
+          {
+            "system": "http://loinc.org",
+            "code": "80562-2",
+            "display": "Diabetes risk score"
+          },
+          {
+            "system": "http://snomed.info/sct",
+            "code": "428554004",
+            "display": "Risk assessment for diabetes mellitus"
+          }
+        ]
+      },
+      "text": {
+        "status": "generated",
+        "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><h3>Escala FINDRISC</h3><p>Puntuación: 9 puntos</p><p>Riesgo: Ligero (4% a 10 años)</p><p>Recomendación: Consejería breve sobre alimentación y ejercicio. Reevaluar en 3 años.</p></div>"
+      },
+      "entry": [
+        {
+          "reference": "Observation/obs-findrisc-001"
+        }
+      ]
+    },
+    {
+      "title": "Evaluación de Riesgo Cardiovascular (Framingham)",
+      "code": {
+        "coding": [
+          {
+            "system": "http://loinc.org",
+            "code": "80945-9",
+            "display": "Framingham cardiovascular disease 10-year risk [Likelihood] Calculated"
+          },
+          {
+            "system": "http://snomed.info/sct",
+            "code": "441481004",
+            "display": "Assessment of cardiovascular risk"
+          }
+        ]
+      },
+      "text": {
+        "status": "generated",
+        "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><h3>Riesgo Framingham</h3><p>Riesgo CV a 10 años: 14%</p><p>Categoría: Riesgo Intermedio</p><p>Recomendación: Monitoreo frecuente. Considerar estatinas si hay agravantes. Control estricto de PA.</p></div>"
+      },
+      "entry": [
+        {
+          "reference": "Observation/obs-framingham-001"
+        }
+      ]
+    },
+    {
+      "title": "Recomendaciones Clínicas",
+      "code": {
+        "coding": [
+          {
+            "system": "http://loinc.org",
+            "code": "18776-5",
+            "display": "Plan of care note"
+          }
+        ]
+      },
+      "text": {
+        "status": "additional",
+        "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><h3>Recomendaciones</h3><ul><li>Intervención en estilo de vida: dieta mediterránea, actividad física 150 min/semana</li><li>Control de factores de riesgo cardiovascular</li><li>Seguimiento cada 6 meses</li><li>Monitoreo de glucemia en ayunas y HbA1c anual</li><li>Evaluación de perfil lipídico</li></ul></div>"
+      }
+    },
+    {
+      "title": "Referencias Bibliográficas",
+      "code": {
+        "coding": [
+          {
+            "system": "http://loinc.org",
+            "code": "55111-9",
+            "display": "Current imaging procedure descriptions"
+          }
+        ]
+      },
+      "text": {
+        "status": "additional",
+        "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><h4>Fuentes Científicas</h4><ol><li>Lindström J, Tuomilehto J. The Diabetes Risk Score: A practical tool to predict type 2 diabetes risk. Diabetes Care. 2003;26(3):725-731.</li><li>D'Agostino RB Sr, Vasan RS, Pencina MJ, et al. General cardiovascular risk profile for use in primary care: the Framingham Heart Study. Circulation. 2008;117(6):743-753.</li><li>Ministerio de Salud y Protección Social de Colombia. Guía de Práctica Clínica para el diagnóstico, tratamiento y seguimiento de la diabetes mellitus tipo 2 en la población mayor de 18 años. 2016.</li><li>National Cholesterol Education Program (NCEP) Expert Panel. Third Report of the NCEP Expert Panel on Detection, Evaluation, and Treatment of High Blood Cholesterol in Adults (Adult Treatment Panel III). JAMA. 2001;285(19):2486-2497.</li><li>Organización Mundial de la Salud (OMS). Obesity: preventing and managing the global epidemic. WHO Technical Report Series 894. 2000.</li></ol></div>"
+      }
+    }
+  ]
+}
