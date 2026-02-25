@@ -528,6 +528,6 @@ class FHIRService {
     }
 }
 
-// Exportar instancia del servicio
-export const fhirService = new FHIRService();
-export default FHIRService;
+// Exportar instancia del servicio a window para acceso global
+window.fhirService = new FHIRService();
+window.FHIRService = FHIRService;

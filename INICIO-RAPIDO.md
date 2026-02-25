@@ -1,5 +1,20 @@
 # 🚀 GUÍA DE INICIO RÁPIDO - MetaCardio
 
+## ✅ Verificación de Dependencias
+
+### Dependencias Incluidas (Vía CDN - No requiere instalación)
+El proyecto está configurado para funcionar **directamente sin instalación de paquetes**:
+
+- ✅ **React 18** - Cargado desde unpkg.com
+- ✅ **ReactDOM 18** - Cargado desde unpkg.com  
+- ✅ **Babel Standalone** - Transpilación JSX en navegador
+- ✅ **Tailwind CSS** - Framework CSS vía CDN
+- ✅ **Lucide Icons** - Iconos desde unpkg.com
+
+**No necesitas ejecutar `npm install`**. Todo está listo para funcionar.
+
+---
+
 ## ⚡ Inicio Rápido en 3 Pasos
 
 ### Paso 1: Verificar Ubicación del Proyecto

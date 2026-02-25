@@ -4,10 +4,28 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    
+    <!-- SEO Meta Tags -->
     <title>MetaCardio - Calculadora de Riesgo Cardiovascular y Metabólico</title>
     <meta name="description" content="Solución mHealth para cálculo de riesgo cardiovascular (Framingham) y metabólico (FINDRISC) con estándares FHIR R4">
-    <meta name="keywords" content="FHIR, salud digital, riesgo cardiovascular, diabetes, FINDRISC, Framingham">
+    <meta name="keywords" content="FHIR, salud digital, riesgo cardiovascular, diabetes, FINDRISC, Framingham, calculadora médica">
     <meta name="author" content="TIS Health">
+    
+    <!-- PWA Meta Tags -->
+    <meta name="theme-color" content="#1e293b">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="application-name" content="MetaCardio">
+    
+    <!-- Performance & Security -->
+    <meta http-equiv="Cache-Control" content="max-age=3600">
+    <meta name="referrer" content="no-referrer-when-downgrade">
+    
+    <!-- Preconnect to CDNs for better performance -->
+    <link rel="preconnect" href="https://cdn.tailwindcss.com" crossorigin>
+    <link rel="preconnect" href="https://unpkg.com" crossorigin>
+    <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -15,67 +33,81 @@
     <!-- Custom CSS -->
     <link rel="stylesheet" href="css/styles.css">
     
-    <!-- React & Babel -->
-    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
-    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
-    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <!-- React & Babel (versiones de DESARROLLO para debugging) -->
+    <script crossorigin src="https://unpkg.com/react@18.2.0/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18.2.0/umd/react-dom.development.js"></script>
+    <script defer src="https://unpkg.com/@babel/standalone@7.23.5/babel.min.js"></script>
     
-    <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Lucide Icons (versión específica) -->
+    <script defer src="https://unpkg.com/lucide@0.294.0/dist/umd/lucide.min.js"></script>
     
+    <!-- Inline Critical CSS -->
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
         
-        body {
-            font-family: 'Inter', sans-serif;
+        /* Critical Styles */
+        body{
+            font-family:'Inter',sans-serif;
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+        }
+        *,*::before,*::after{
+            box-sizing:inherit;
         }
         
         /* Loading Animation */
-        .loader {
-            border: 3px solid #f3f3f3;
-            border-top: 3px solid #3b82f6;
-            border-radius: 50%;
-            width: 40px;
-            height: 40px;
-            animation: spin 1s linear infinite;
+        .loader{
+            border:3px solid #f3f3f3;
+            border-top:3px solid #3b82f6;
+            border-radius:50%;
+            width:40px;
+            height:40px;
+            animation:spin 1s linear infinite;
         }
-        
-        @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
+        @keyframes spin{
+            0%{transform:rotate(0deg)}
+            100%{transform:rotate(360deg)}
         }
         
         /* Smooth transitions */
-        * {
-            transition: all 0.2s ease-in-out;
+        *{
+            transition:all 0.2s ease-in-out;
         }
         
         /* Custom scrollbar */
-        ::-webkit-scrollbar {
-            width: 8px;
+        ::-webkit-scrollbar{width:8px}
+        ::-webkit-scrollbar-track{background:#f1f1f1}
+        ::-webkit-scrollbar-thumb{background:#888;border-radius:4px}
+        ::-webkit-scrollbar-thumb:hover{background:#555}
+        
+        /* Prevent FOUC */
+        #root:empty::before{
+            content:'';
+            display:block;
         }
         
-        ::-webkit-scrollbar-track {
-            background: #f1f1f1;
-        }
-        
-        ::-webkit-scrollbar-thumb {
-            background: #888;
-            border-radius: 4px;
-        }
-        
-        ::-webkit-scrollbar-thumb:hover {
-            background: #555;
+        /* Screen reader only */
+        .sr-only{
+            position:absolute;
+            width:1px;
+            height:1px;
+            padding:0;
+            margin:-1px;
+            overflow:hidden;
+            clip:rect(0,0,0,0);
+            white-space:nowrap;
+            border-width:0;
         }
     </style>
 </head>
-<body class="bg-gray-50">
+<body class="bg-gray-50" role="document">
     <!-- Header -->
-    <header class="bg-white shadow-sm border-b border-gray-200">
+    <header class="bg-white shadow-sm border-b border-gray-200" role="banner">
         <div class="container mx-auto px-4 py-4">
             <div class="flex items-center justify-between">
                 <div class="flex items-center space-x-3">
-                    <div class="bg-blue-600 text-white p-2 rounded-lg">
+                    <div class="bg-blue-600 text-white p-2 rounded-lg" aria-hidden="true">
                         <i data-lucide="heart-pulse" class="w-8 h-8"></i>
                     </div>
                     <div>
@@ -83,7 +115,7 @@
                         <p class="text-sm text-gray-500">Evaluación de Riesgo Cardiovascular y Metabólico</p>
                     </div>
                 </div>
-                <div class="hidden md:flex items-center space-x-4">
+                <div class="hidden md:flex items-center space-x-4" role="status" aria-live="polite">
                     <span class="text-sm text-gray-600 bg-blue-50 px-3 py-1 rounded-full">
                         FHIR R4 Compatible
                     </span>
@@ -96,17 +128,18 @@
     </header>
 
     <!-- Main Content -->
-    <main class="container mx-auto px-4 py-8">
-        <div id="root">
+    <main class="container mx-auto px-4 py-8" role="main">
+        <div id="root" aria-live="polite" aria-busy="true">
             <!-- React App will mount here -->
             <div class="flex justify-center items-center h-64">
-                <div class="loader"></div>
+                <div class="loader" role="status" aria-label="Cargando aplicación"></div>
+                <span class="sr-only">Cargando MetaCardio...</span>
             </div>
         </div>
     </main>
 
     <!-- Footer -->
-    <footer class="bg-white border-t border-gray-200 mt-12">
+    <footer class="bg-white border-t border-gray-200 mt-12" role="contentinfo">
         <div class="container mx-auto px-4 py-6">
             <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
                 <div>
@@ -148,27 +181,55 @@
     </footer>
 
     <!-- Load FHIR Service -->
-    <script src="html/fhirService.js"></script>
+    <script defer src="html/fhirService.js"></script>
     
     <!-- Load React Calculator Component -->
-    <script type="text/babel" src="html/calculadora.jsx"></script>
+    <script type="text/babel" defer src="html/calculadora.jsx"></script>
     
     <!-- Initialize Lucide Icons -->
-    <script>
+    <script defer>
         // Initialize Lucide icons after DOM loads
         document.addEventListener('DOMContentLoaded', function() {
-            lucide.createIcons();
-            
-            // Re-initialize icons after React updates (observer)
-            const observer = new MutationObserver(() => {
+            // Wait for lucide to be available
+            if (typeof lucide !== 'undefined') {
                 lucide.createIcons();
-            });
+                
+                // Re-initialize icons after React updates (optimized observer)
+                const rootElement = document.getElementById('root');
+                if (rootElement) {
+                    const observer = new MutationObserver(() => {
+                        requestAnimationFrame(() => {
+                            lucide.createIcons();
+                        });
+                    });
+                    
+                    observer.observe(rootElement, {
+                        childList: true,
+                        subtree: true
+                    });
+                }
+            }
             
-            observer.observe(document.body, {
-                childList: true,
-                subtree: true
-            });
+            // Mark app as ready
+            const root = document.getElementById('root');
+            if (root) {
+                root.setAttribute('aria-busy', 'false');
+            }
         });
+        
+        // Performance monitoring (optional)
+        if ('performance' in window && 'getEntriesByType' in performance) {
+            window.addEventListener('load', function() {
+                setTimeout(function() {
+                    const perfData = performance.getEntriesByType('navigation')[0];
+                    if (perfData) {
+                        console.log('📊 MetaCardio Performance:');
+                        console.log('  DOM Ready:', Math.round(perfData.domContentLoadedEventEnd) + 'ms');
+                        console.log('  Page Load:', Math.round(perfData.loadEventEnd) + 'ms');
+                    }
+                }, 0);
+            });
+        }
     </script>
 </body>
 </html>

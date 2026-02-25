@@ -1,6 +1,95 @@
-import React, { useState, useEffect } from 'react';
-import { Activity, Heart, Scale, FileText, User, ChevronRight, AlertTriangle, CheckCircle, Info, BookOpen, Search, Save, UserPlus } from 'lucide-react';
-import { fhirService } from './fhirService.js';
+// Acceso a librerías cargadas via CDN
+const React = window.React;
+const { useState, useEffect, useMemo, useCallback } = React;
+const fhirService = window.fhirService;
+
+// === FUNCIONES AUXILIARES (FUERA DEL COMPONENTE) ===
+
+// Recomendaciones FINDRISC
+const getFindriscRecommendation = (score) => {
+  if (score < 7) return "Mantener estilos de vida saludables. Reevaluar en 5 años.";
+  if (score < 12) return "Consejería breve sobre alimentación y ejercicio. Reevaluar en 3 años.";
+  if (score < 15) return "Intervención en estilo de vida. Considerar tamizaje de glucemia (Glucosa/HbA1c).";
+  if (score < 21) return "Derivación a consulta médica. Realizar PTOG o HbA1c. Iniciar programa intensivo.";
+  return "Derivación prioritaria. Alta sospecha de diabetes no diagnosticada. Requiere diagnóstico y manejo.";
+};
+
+// Recomendaciones Framingham
+const getFraminghamRecommendation = (score) => {
+  if (score < 10) return "Felicitar al paciente. Reforzar hábitos. Reevaluar en 2-5 años.";
+  if (score < 20) return "Monitoreo frecuente. Considerar estatinas si hay agravantes. Control estricto de PA.";
+  return "Equivalente a Riesgo Coronario. Intervención farmacológica (Estatinas, AAS) y metas estrictas (LDL<70-100, PA<130/80).";
+};
+
+// Calcular IMC
+const calculateBMI = (weight, height) => {
+  const heightM = height / 100;
+  return weight / (heightM * heightM);
+};
+
+// Calcular puntaje FINDRISC
+const calculateFindrisc = (patientData, bmi) => {
+  let score = 0;
+  
+  // Edad
+  if (patientData.age >= 45 && patientData.age <= 54) score += 2;
+  else if (patientData.age >= 55 && patientData.age <= 64) score += 3;
+  else if (patientData.age > 64) score += 4;
+  
+  // IMC
+  if (bmi >= 25 && bmi <= 30) score += 1;
+  else if (bmi > 30) score += 3;
+  
+  // Cintura
+  if (patientData.gender === 'male') {
+    if (patientData.waist >= 94 && patientData.waist <= 102) score += 3;
+    else if (patientData.waist > 102) score += 4;
+  } else {
+    if (patientData.waist >= 80 && patientData.waist <= 88) score += 3;
+    else if (patientData.waist > 88) score += 4;
+  }
+  
+  // Factores de riesgo
+  if (!patientData.physicalActivity) score += 2;
+  if (!patientData.veggies) score += 1;
+  if (patientData.bpMeds) score += 2;
+  if (patientData.glucoseHistory) score += 5;
+  
+  // Historia familiar
+  if (patientData.familyHistory === 'distant') score += 3;
+  else if (patientData.familyHistory === 'close') score += 5;
+  
+  return score;
+};
+
+// Calcular riesgo Framingham (simplificado)
+const calculateFramingham = (patientData) => {
+  let score = 2;
+  
+  if (patientData.gender === 'male') score += 2;
+  if (patientData.age > 50) score += 4;
+  if (patientData.smoker) score += 4;
+  if (patientData.cholesterol > 240) score += 2;
+  if (patientData.hdl < 40) score += 2;
+  if (patientData.bpSystolic > 140) score += 3;
+  
+  return Math.min(score, 30); // Cap a 30%
+};
+
+// Colores de riesgo
+const getRiskColor = (score, type) => {
+  if (type === 'findrisc') {
+    if (score < 7) return 'bg-green-100 text-green-800 border-green-200';
+    if (score < 15) return 'bg-yellow-100 text-yellow-800 border-yellow-200';
+    return 'bg-red-100 text-red-800 border-red-200';
+  }
+  if (type === 'framingham') {
+    if (score < 10) return 'bg-green-100 text-green-800 border-green-200';
+    if (score < 20) return 'bg-yellow-100 text-yellow-800 border-yellow-200';
+    return 'bg-red-100 text-red-800 border-red-200';
+  }
+  return 'bg-slate-100';
+};
 
 const Card = ({ children, className = "" }) => (
   <div className={`bg-white rounded-xl shadow-md overflow-hidden ${className}`}>
@@ -11,35 +100,35 @@ const Card = ({ children, className = "" }) => (
 // Componente de Alerta Reutilizable
 const RecommendationAlert = ({ score, type, text }) => {
   let colorClass = "bg-slate-100 text-slate-800 border-slate-200";
-  let icon = <Info className="h-5 w-5 mr-2" />;
+  let icon = <i data-lucide="info" className="h-5 w-5 mr-2"></i>;
   let title = "Pendiente";
 
   if (type === 'findrisc') {
       if (score < 7) {
           colorClass = "bg-green-50 text-green-800 border-green-200 border-l-4";
-          icon = <CheckCircle className="h-5 w-5 mr-2 text-green-600" />;
+          icon = <i data-lucide="check-circle" className="h-5 w-5 mr-2 text-green-600"></i>;
           title = "Riesgo Bajo";
       } else if (score < 15) {
           colorClass = "bg-yellow-50 text-yellow-800 border-yellow-300 border-l-4";
-          icon = <AlertTriangle className="h-5 w-5 mr-2 text-yellow-600" />;
+          icon = <i data-lucide="alert-triangle" className="h-5 w-5 mr-2 text-yellow-600"></i>;
           title = "Riesgo Moderado / Ligeramente Elevado";
       } else {
           colorClass = "bg-red-50 text-red-800 border-red-400 border-l-4";
-          icon = <AlertTriangle className="h-5 w-5 mr-2 text-red-600" />;
+          icon = <i data-lucide="alert-triangle" className="h-5 w-5 mr-2 text-red-600"></i>;
           title = "Riesgo Alto / Muy Alto";
       }
   } else if (type === 'framingham') {
        if (score < 10) {
           colorClass = "bg-green-50 text-green-800 border-green-200 border-l-4";
-          icon = <CheckCircle className="h-5 w-5 mr-2 text-green-600" />;
+          icon = <i data-lucide="check-circle" className="h-5 w-5 mr-2 text-green-600"></i>;
           title = "Riesgo Bajo (<10%)";
       } else if (score < 20) {
           colorClass = "bg-yellow-50 text-yellow-800 border-yellow-300 border-l-4";
-          icon = <AlertTriangle className="h-5 w-5 mr-2 text-yellow-600" />;
+          icon = <i data-lucide="alert-triangle" className="h-5 w-5 mr-2 text-yellow-600"></i>;
           title = "Riesgo Intermedio (10-20%)";
       } else {
           colorClass = "bg-red-50 text-red-800 border-red-400 border-l-4";
-          icon = <AlertTriangle className="h-5 w-5 mr-2 text-red-600" />;
+          icon = <i data-lucide="alert-triangle" className="h-5 w-5 mr-2 text-red-600"></i>;
           title = "Riesgo Alto (>20%)";
       }
   }
@@ -59,7 +148,7 @@ const RecommendationAlert = ({ score, type, text }) => {
   );
 };
 
-export default function App() {
+function App() {
   const [activeTab, setActiveTab] = useState('patient');
   
   // Estado para gestión de paciente (CRUD)
@@ -91,25 +180,38 @@ export default function App() {
     familyHistory: 'no' // no, close, distant
   });
 
-  const [scores, setScores] = useState({
-    bmi: 0,
-    findrisc: 0,
-    framingham: 0
-  });
+  // === CÁLCULOS AUTOMÁTICOS CON USEMEMO (OPTIMIZADO) ===
+  const bmi = useMemo(() => {
+    return calculateBMI(patientData.weight, patientData.height);
+  }, [patientData.weight, patientData.height]);
 
-  const [recommendations, setRecommendations] = useState({
-    findrisc: "",
-    framingham: ""
-  });
+  const findriscScore = useMemo(() => {
+    return calculateFindrisc(patientData, bmi);
+  }, [patientData, bmi]);
+
+  const framinghamScore = useMemo(() => {
+    return calculateFramingham(patientData);
+  }, [patientData]);
+
+  const recommendations = useMemo(() => ({
+    findrisc: getFindriscRecommendation(findriscScore),
+    framingham: getFraminghamRecommendation(framinghamScore)
+  }), [findriscScore, framinghamScore]);
+
+  const scores = useMemo(() => ({
+    bmi: bmi.toFixed(1),
+    findrisc: findriscScore,
+    framingham: framinghamScore
+  }), [bmi, findriscScore, framinghamScore]);
 
   // --- LÓGICA DE CÁLCULO Y RECOMENDACIÓN (SEGÚN DOCUMENTACIÓN) ---
   
   // === FUNCIONES CRUD PARA PACIENTES ===
   
   /**
-   * Buscar paciente por identificación (GET)
+   * Buscar paciente por identificación (GET) - Optimizado con useCallback
    */
-  const handleSearchPatient = async () => {
+  const handleSearchPatient = useCallback(async () => {
     if (!patientSearch.identifier) {
       setSearchStatus({ message: 'Por favor ingrese un número de identificación', type: 'error' });
       return;
@@ -163,12 +265,12 @@ export default function App() {
       });
       setIsNewPatient(true);
     }
-  };
+  }, [patientSearch.identifier]);
 
   /**
-   * Guardar/Actualizar paciente y enviar bundle completo (POST/PUT)
+   * Guardar/Actualizar paciente y enviar bundle completo (POST/PUT) - Optimizado
    */
-  const handleSaveToFHIR = async () => {
+  const handleSaveToFHIR = useCallback(async () => {
     setSaveStatus({ message: 'Guardando en servidor FHIR...', type: 'info' });
     
     try {
@@ -215,12 +317,12 @@ export default function App() {
         type: 'error' 
       });
     }
-  };
+  }, [currentPatient, isNewPatient, patientSearch, patientData, scores, recommendations]);
 
   /**
-   * Exportar Bundle JSON para descarga local
+   * Exportar Bundle JSON para descarga local - Optimizado
    */
-  const handleExportJSON = () => {
+  const handleExportJSON = useCallback(() => {
     const completeData = {
       patientId: currentPatient?.id || `temp-${Date.now()}`,
       isNewPatient: isNewPatient,
@@ -253,103 +355,16 @@ export default function App() {
     
     setSaveStatus({ message: '✓ Bundle JSON descargado', type: 'success' });
     setTimeout(() => setSaveStatus({ message: '', type: '' }), 3000);
-  };
+  }, [currentPatient, isNewPatient, patientSearch, patientData, scores, recommendations]);
   
-  // --- LÓGICA DE CÁLCULO Y RECOMENDACIÓN (SEGÚN DOCUMENTACIÓN) ---
+  // --- MANEJO DE CAMBIOS EN INPUTS ---
   
-  const getFindriscRecommendation = (score) => {
-    if (score < 7) return "Mantener estilos de vida saludables. Reevaluar en 5 años.";
-    if (score < 12) return "Consejería breve sobre alimentación y ejercicio. Reevaluar en 3 años.";
-    if (score < 15) return "Intervención en estilo de vida. Considerar tamizaje de glucemia (Glucosa/HbA1c).";
-    if (score < 21) return "Derivación a consulta médica. Realizar PTOG o HbA1c. Iniciar programa intensivo.";
-    return "Derivación prioritaria. Alta sospecha de diabetes no diagnosticada. Requiere diagnóstico y manejo.";
-  };
-
-  const getFraminghamRecommendation = (score) => {
-    if (score < 10) return "Felicitar al paciente. Reforzar hábitos. Reevaluar en 2-5 años.";
-    if (score < 20) return "Monitoreo frecuente. Considerar estatinas si hay agravantes. Control estricto de PA.";
-    return "Equivalente a Riesgo Coronario. Intervención farmacológica (Estatinas, AAS) y metas estrictas (LDL<70-100, PA<130/80).";
-  };
-
-  useEffect(() => {
-    // 1. IMC
-    const heightM = patientData.height / 100;
-    const bmi = patientData.weight / (heightM * heightM);
-    
-    // 2. FINDRISC (Cálculo exacto según baremos)
-    let findriscScore = 0;
-    
-    // Edad
-    if (patientData.age >= 45 && patientData.age <= 54) findriscScore += 2;
-    if (patientData.age >= 55 && patientData.age <= 64) findriscScore += 3;
-    if (patientData.age > 64) findriscScore += 4;
-    
-    // IMC
-    if (bmi >= 25 && bmi <= 30) findriscScore += 1;
-    if (bmi > 30) findriscScore += 3;
-    
-    // Cintura
-    if (patientData.gender === 'male') {
-        if (patientData.waist >= 94 && patientData.waist <= 102) findriscScore += 3;
-        if (patientData.waist > 102) findriscScore += 4;
-    } else {
-        if (patientData.waist >= 80 && patientData.waist <= 88) findriscScore += 3;
-        if (patientData.waist > 88) findriscScore += 4;
-    }
-    
-    // Booleanos
-    if (!patientData.physicalActivity) findriscScore += 2;
-    if (!patientData.veggies) findriscScore += 1;
-    if (patientData.bpMeds) findriscScore += 2;
-    if (patientData.glucoseHistory) findriscScore += 5;
-    
-    // Familia
-    if (patientData.familyHistory === 'distant') findriscScore += 3;
-    if (patientData.familyHistory === 'close') findriscScore += 5;
-
-    // 3. Framingham (Simulación para demo - Algoritmo real requiere logaritmos complejos)
-    let framinghamScore = 2; 
-    if (patientData.gender === 'male') framinghamScore += 2;
-    if (patientData.age > 50) framinghamScore += 4;
-    if (patientData.smoker) framinghamScore += 4;
-    if (patientData.cholesterol > 240) framinghamScore += 2;
-    if (patientData.hdl < 40) framinghamScore += 2;
-    if (patientData.bpSystolic > 140) framinghamScore += 3;
-    if (framinghamScore > 30) framinghamScore = 30; // Cap visual
-
-    setScores({
-      bmi: bmi.toFixed(1),
-      findrisc: findriscScore,
-      framingham: framinghamScore
-    });
-
-    setRecommendations({
-        findrisc: getFindriscRecommendation(findriscScore),
-        framingham: getFraminghamRecommendation(framinghamScore)
-    });
-
-  }, [patientData]);
-
   const handleInputChange = (e) => {
     const { name, value, type, checked } = e.target;
     setPatientData(prev => ({
       ...prev,
       [name]: type === 'checkbox' ? checked : value
     }));
-  };
-
-  const getRiskColor = (score, type) => {
-    if (type === 'findrisc') {
-        if (score < 7) return 'bg-green-100 text-green-800 border-green-200';
-        if (score < 15) return 'bg-yellow-100 text-yellow-800 border-yellow-200';
-        return 'bg-red-100 text-red-800 border-red-200';
-    }
-    if (type === 'framingham') {
-        if (score < 10) return 'bg-green-100 text-green-800 border-green-200';
-        if (score < 20) return 'bg-yellow-100 text-yellow-800 border-yellow-200';
-        return 'bg-red-100 text-red-800 border-red-200';
-    }
-    return 'bg-slate-100';
   };
 
   // Componente para mostrar puntos ganados (Feedback visual)
@@ -368,12 +383,12 @@ export default function App() {
           <div className="flex items-center space-x-3">
             <div className="h-12 w-auto flex items-center justify-center bg-white rounded p-1">
                  <img 
-                    src="Meta Cardio.png" 
+                    src="../css/logo.jpeg" 
                     alt="MetaCardio Logo" 
                     className="h-full w-auto object-contain"
                     onError={(e) => {e.target.style.display='none'; e.target.nextSibling.style.display='block'}}
                  />
-                 <Heart className="h-8 w-8 text-blue-900 hidden" />
+                 <i data-lucide="heart" className="h-8 w-8 text-blue-900 hidden"></i>
             </div>
             <div>
                 <h1 className="text-2xl font-bold tracking-tight">MetaCardio</h1>
@@ -391,11 +406,11 @@ export default function App() {
         {/* Navegación Principal */}
         <div className="flex space-x-2 overflow-x-auto pb-2 no-scrollbar">
             {[
-              { id: 'patient', label: 'Datos Paciente', icon: User },
-              { id: 'findrisc', label: 'Escala FINDRISC', icon: Activity },
-              { id: 'framingham', label: 'Escala Framingham', icon: Heart },
-              { id: 'report', label: 'Reporte Clínico', icon: FileText },
-              { id: 'protocols', label: 'Protocolos y Evidencia', icon: BookOpen },
+              { id: 'patient', label: 'Datos Paciente', icon: 'user' },
+              { id: 'findrisc', label: 'Escala FINDRISC', icon: 'activity' },
+              { id: 'framingham', label: 'Escala Framingham', icon: 'heart' },
+              { id: 'report', label: 'Reporte Clínico', icon: 'file-text' },
+              { id: 'protocols', label: 'Protocolos y Evidencia', icon: 'book-open' },
             ].map((tab) => (
                 <button
                     key={tab.id}
@@ -406,7 +421,7 @@ export default function App() {
                         : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'
                     }`}
                 >
-                    <tab.icon className="h-4 w-4" />
+                    <i data-lucide={tab.icon} className="h-4 w-4"></i>
                     <span>{tab.label}</span>
                 </button>
             ))}
@@ -421,7 +436,7 @@ export default function App() {
                     {/* SECCIÓN BÚSQUEDA/CRUD */}
                     <Card className="p-6 border-t-4 border-green-500">
                         <h2 className="text-lg font-semibold flex items-center mb-4 text-blue-900">
-                            <Search className="mr-2 h-5 w-5" /> Búsqueda y Gestión de Paciente
+                            <i data-lucide="search" className="mr-2 h-5 w-5"></i> Búsqueda y Gestión de Paciente
                         </h2>
                         
                         <div className="space-y-4">
@@ -444,7 +459,7 @@ export default function App() {
                                         onClick={handleSearchPatient}
                                         className="bg-blue-900 text-white px-6 py-2 rounded hover:bg-blue-800 transition flex items-center space-x-2"
                                     >
-                                        <Search className="h-4 w-4" />
+                                        <i data-lucide="search" className="h-4 w-4"></i>
                                         <span>Buscar</span>
                                     </button>
                                 </div>
@@ -458,10 +473,10 @@ export default function App() {
                                     searchStatus.type === 'error' ? 'bg-red-50 text-red-800 border border-red-200' :
                                     'bg-blue-50 text-blue-800 border border-blue-200'
                                 }`}>
-                                    {searchStatus.type === 'success' && <CheckCircle className="h-4 w-4 mr-2 flex-shrink-0" />}
-                                    {searchStatus.type === 'warning' && <AlertTriangle className="h-4 w-4 mr-2 flex-shrink-0" />}
-                                    {searchStatus.type === 'error' && <AlertTriangle className="h-4 w-4 mr-2 flex-shrink-0" />}
-                                    {searchStatus.type === 'info' && <Info className="h-4 w-4 mr-2 flex-shrink-0" />}
+                                    {searchStatus.type === 'success' && <i data-lucide="check-circle" className="h-4 w-4 mr-2 flex-shrink-0"></i>}
+                                    {searchStatus.type === 'warning' && <i data-lucide="alert-triangle" className="h-4 w-4 mr-2 flex-shrink-0"></i>}
+                                    {searchStatus.type === 'error' && <i data-lucide="alert-triangle" className="h-4 w-4 mr-2 flex-shrink-0"></i>}
+                                    {searchStatus.type === 'info' && <i data-lucide="info" className="h-4 w-4 mr-2 flex-shrink-0"></i>}
                                     <span>{searchStatus.message}</span>
                                 </div>
                             )}
@@ -512,11 +527,11 @@ export default function App() {
                                     }`}>
                                         {isNewPatient ? (
                                             <span className="flex items-center justify-center">
-                                                <UserPlus className="h-4 w-4 mr-1" /> Nuevo Paciente
+                                                <i data-lucide="user-plus" className="h-4 w-4 mr-1"></i> Nuevo Paciente
                                             </span>
                                         ) : (
                                             <span className="flex items-center justify-center">
-                                                <User className="h-4 w-4 mr-1" /> Paciente Existente
+                                                <i data-lucide="user" className="h-4 w-4 mr-1"></i> Paciente Existente
                                             </span>
                                         )}
                                     </div>
@@ -529,7 +544,7 @@ export default function App() {
                     <div className="grid md:grid-cols-2 gap-4">
                     <Card className="p-6 border-l-4 border-blue-900">
                         <h2 className="text-lg font-semibold flex items-center mb-4 text-blue-900">
-                            <User className="mr-2 h-5 w-5" /> Datos Demográficos
+                            <i data-lucide="user" className="mr-2 h-5 w-5"></i> Datos Demográficos
                         </h2>
                         <div className="space-y-4">
                             <div>
@@ -554,7 +569,7 @@ export default function App() {
 
                     <Card className="p-6 border-l-4 border-blue-900">
                         <h2 className="text-lg font-semibold flex items-center mb-4 text-blue-900">
-                            <Scale className="mr-2 h-5 w-5" /> Antropometría
+                            <i data-lucide="scale" className="mr-2 h-5 w-5"></i> Antropometría
                         </h2>
                         <div className="space-y-4">
                             <div className="grid grid-cols-2 gap-4">
@@ -592,6 +607,7 @@ export default function App() {
                             </div>
                         </div>
                     </Card>
+                    </div>
                 </div>
             )}
             {/* 2. FINDRISC */}
@@ -600,7 +616,7 @@ export default function App() {
                     <div className="flex justify-between items-start mb-6">
                         <div>
                             <h2 className="text-lg font-semibold flex items-center text-blue-900">
-                                <Activity className="mr-2 h-5 w-5" /> Cuestionario FINDRISC
+                                <i data-lucide="activity" className="mr-2 h-5 w-5"></i> Cuestionario FINDRISC
                             </h2>
                             <p className="text-sm text-slate-500">Evaluación de riesgo Diabetes Tipo 2 (10 años)</p>
                         </div>
@@ -685,7 +701,7 @@ export default function App() {
                     <div className="flex justify-between items-start mb-6">
                         <div>
                             <h2 className="text-lg font-semibold flex items-center text-blue-900">
-                                <Heart className="mr-2 h-5 w-5" /> Riesgo Cardiovascular (Framingham)
+                                <i data-lucide="heart" className="mr-2 h-5 w-5"></i> Riesgo Cardiovascular (Framingham)
                             </h2>
                             <p className="text-sm text-slate-500">Estimación de riesgo evento CV a 10 años</p>
                         </div>
@@ -730,7 +746,7 @@ export default function App() {
                 <div className="space-y-4">
                     <div className="bg-yellow-50 border-l-4 border-yellow-400 p-4 mb-4">
                         <div className="flex">
-                            <Info className="h-5 w-5 text-yellow-600 mr-3 flex-shrink-0" />
+                            <i data-lucide="info" className="h-5 w-5 text-yellow-600 mr-3 flex-shrink-0"></i>
                             <div>
                                 <p className="text-sm text-yellow-800 font-medium">Vista Previa de Documento Clínico (Composition)</p>
                                 <p className="text-xs text-yellow-700">Incluye lógica CDSS basada en guías clínicas internacionales.</p>
@@ -743,7 +759,7 @@ export default function App() {
                             <div className="flex items-center space-x-4">
                                 <div className="h-10 w-10">
                                     <img 
-                                        src="Meta Cardio.png" 
+                                        src="../css/logo.jpeg" 
                                         alt="Logo" 
                                         className="h-full w-full object-contain"
                                         onError={(e) => {e.target.style.display='none'}}
@@ -764,7 +780,7 @@ export default function App() {
                             {/* Card Resumen FINDRISC */}
                             <div className={`p-4 rounded-lg border ${getRiskColor(scores.findrisc, 'findrisc')}`}>
                                 <h3 className="text-xs font-bold uppercase opacity-70 mb-1 flex items-center">
-                                    <Activity className="h-3 w-3 mr-1"/> Riesgo Diabetes T2 (Findrisc)
+                                    <i data-lucide="activity" className="h-3 w-3 mr-1"></i> Riesgo Diabetes T2 (Findrisc)
                                 </h3>
                                 <div className="text-2xl font-bold">{scores.findrisc} puntos</div>
                                 {/* Usamos el nuevo componente de alerta aquí también para consistencia */}
@@ -778,7 +794,7 @@ export default function App() {
                             {/* Card Resumen Framingham */}
                             <div className={`p-4 rounded-lg border ${getRiskColor(scores.framingham, 'framingham')}`}>
                                 <h3 className="text-xs font-bold uppercase opacity-70 mb-1 flex items-center">
-                                    <Heart className="h-3 w-3 mr-1"/> Riesgo CV (Framingham)
+                                    <i data-lucide="heart" className="h-3 w-3 mr-1"></i> Riesgo CV (Framingham)
                                 </h3>
                                 <div className="text-2xl font-bold">{scores.framingham}%</div>
                                 {/* Usamos el nuevo componente de alerta aquí también para consistencia */}
@@ -793,7 +809,7 @@ export default function App() {
                         {/* FHIR Code Snippet */}
                         <div className="mt-8">
                             <h3 className="text-sm font-bold text-slate-700 mb-2 flex items-center">
-                                <FileText className="h-4 w-4 mr-1" /> FHIR Resource Preview (JSON)
+                                <i data-lucide="file-text" className="h-4 w-4 mr-1"></i> FHIR Resource Preview (JSON)
                             </h3>
                             <div className="bg-slate-900 text-slate-300 p-4 rounded-lg overflow-x-auto text-xs font-mono">
                                 <pre>{`{
@@ -833,9 +849,9 @@ export default function App() {
                             saveStatus.type === 'error' ? 'bg-red-50 text-red-800 border-2 border-red-200' :
                             'bg-blue-50 text-blue-800 border-2 border-blue-200'
                         }`}>
-                            {saveStatus.type === 'success' && <CheckCircle className="h-5 w-5 mr-2 flex-shrink-0" />}
-                            {saveStatus.type === 'error' && <AlertTriangle className="h-5 w-5 mr-2 flex-shrink-0" />}
-                            {saveStatus.type === 'info' && <Info className="h-5 w-5 mr-2 flex-shrink-0" />}
+                            {saveStatus.type === 'success' && <i data-lucide="check-circle" className="h-5 w-5 mr-2 flex-shrink-0"></i>}
+                            {saveStatus.type === 'error' && <i data-lucide="alert-triangle" className="h-5 w-5 mr-2 flex-shrink-0"></i>}
+                            {saveStatus.type === 'info' && <i data-lucide="info" className="h-5 w-5 mr-2 flex-shrink-0"></i>}
                             <span className="font-medium">{saveStatus.message}</span>
                         </div>
                     )}
@@ -845,7 +861,7 @@ export default function App() {
                             onClick={handleSaveToFHIR}
                             className="flex items-center space-x-2 bg-blue-900 text-white px-6 py-3 rounded-full shadow-lg hover:bg-blue-800 transition"
                         >
-                            <Save className="h-5 w-5" />
+                            <i data-lucide="save" className="h-5 w-5"></i>
                             <span>Guardar en Historia Clínica (FHIR Server)</span>
                         </button>
                         
@@ -853,7 +869,7 @@ export default function App() {
                             onClick={handleExportJSON}
                             className="flex items-center space-x-2 bg-slate-700 text-white px-6 py-3 rounded-full shadow-lg hover:bg-slate-600 transition"
                         >
-                            <FileText className="h-5 w-5" />
+                            <i data-lucide="file-text" className="h-5 w-5"></i>
                             <span>Descargar Bundle JSON</span>
                         </button>
                     </div>
@@ -865,7 +881,7 @@ export default function App() {
                 <div className="space-y-6">
                     <div className="bg-white p-6 rounded-xl shadow-md">
                         <h2 className="text-xl font-bold text-blue-900 mb-4 flex items-center">
-                            <BookOpen className="h-6 w-6 mr-2" /> Protocolos y Referencias
+                            <i data-lucide="book-open" className="h-6 w-6 mr-2"></i> Protocolos y Referencias
                         </h2>
                         
                         <div className="space-y-8">
@@ -932,3 +948,6 @@ export default function App() {
     </div>
   );
 }
+// Renderizar la aplicaci�n en el DOM
+const root = ReactDOM.createRoot(document.getElementById('root'));
+root.render(<App />);

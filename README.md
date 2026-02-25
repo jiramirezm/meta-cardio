@@ -176,6 +176,19 @@ Predictor de síndrome metabólico, diabetes tipo 2 y ECV.
   - Safari 14+
   - Edge 90+
 - **JavaScript habilitado**
+- **Conexión a Internet** (para cargar dependencias desde CDN)
+
+### Dependencias (Cargadas automáticamente vía CDN)
+✅ **No requiere instalación de paquetes**
+
+El proyecto usa las siguientes librerías desde CDN:
+- React 18 (unpkg.com)
+- ReactDOM 18 (unpkg.com)
+- Babel Standalone (transpilación JSX en navegador)
+- Tailwind CSS (Framework CSS)
+- Lucide Icons (Iconos SVG)
+
+Ver [DEPENDENCIAS.md](DEPENDENCIAS.md) para más detalles.
 
 ### Backend (FHIR Server) - Opcional
 Si desea conectarse a un servidor FHIR real:
@@ -197,6 +210,10 @@ Si desea conectarse a un servidor FHIR real:
 ---
 
 ## 🚀 Instalación
+
+### ⚡ INICIO RÁPIDO (Sin instalación)
+
+**El proyecto NO requiere `npm install`. Funciona directamente con CDNs.**
 
 ### Método 1: Servidor Web Local (Recomendado)
 
@@ -221,27 +238,28 @@ http://localhost/meta-cardio/index.html
 git clone https://github.com/tishealth/meta-cardio.git
 cd meta-cardio
 
-# 2. Iniciar servidor HTTP simple
+# 2. Iniciar servidor HTTP simple (NO requiere instalar nada más)
 python -m http.server 8000
 
 # 3. Abrir navegador en:
 http://localhost:8000/index.html
 ```
 
-#### Con Node.js (Multiplataforma)
+#### Con Node.js (Alternativa Opcional)
 ```bash
 # 1. Descargar proyecto
 git clone https://github.com/tishealth/meta-cardio.git
 cd meta-cardio
 
-# 2. Instalar http-server
-npm install -g http-server
+# 2. (Opcional) Instalar http-server
+npm install
 
 # 3. Iniciar servidor
-http-server -p 8000
+npm start
+# O manualmente: npx http-server -p 8080
 
 # 4. Abrir navegador en:
-http://localhost:8000/index.html
+http://localhost:8080/index.html
 ```
 
 ---
