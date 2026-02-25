@@ -5,7 +5,7 @@
  */
 
 // Configuración del servidor FHIR (ajustar según implementación)
-const FHIR_BASE_URL = 'http://localhost:8080/fhir'; // Puede ser Hapi FHIR, Azure FHIR, etc.
+const FHIR_BASE_URL = 'http://localhost:8081/fhir'; // Puede ser Hapi FHIR, Azure FHIR, etc.
 
 class FHIRService {
     constructor(baseUrl = FHIR_BASE_URL) {
